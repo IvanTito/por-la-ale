@@ -29,8 +29,8 @@ export default function Login() {
           <button className="btn" style={{ width: '100%' }} type="submit">Ingresar</button>
         </form>
         <div style={{ marginTop: '15px', fontSize: '12px', textAlign: 'center', color: '#666' }}>
-          <p>Admin: admin / admin123</p>
-          <p>Vendedor: vendedor / vendedor123</p>
+          <p>Admin: Orlando / 12345</p>
+          <p>Vendedor: nombre / 12345</p>
         </div>
       </div>
     </div>

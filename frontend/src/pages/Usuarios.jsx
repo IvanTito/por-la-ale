@@ -5,7 +5,6 @@ import { Edit } from 'lucide-react';
 
 export default function Usuarios() {
   const [usuarios, setUsuarios] = useState([]);
-  // Agregamos 'id' al formulario para saber si estamos creando o editando
   const [form, setForm] = useState({ id: null, nombreUsuario: '', password: '', rol: 'VENDEDOR' });
 
   const cargar = () => api.get('/auth/usuarios').then(res => setUsuarios(res.data));
@@ -13,17 +12,20 @@ export default function Usuarios() {
 
   const guardar = async (e) => {
     e.preventDefault();
+
+    // VALIDACIONES ESTRICTAS
+    if (form.nombreUsuario.includes(' ')) return toast.error('El nombre de usuario no puede tener espacios');
+    if (!form.id && form.password.length < 4) return toast.error('La contraseña debe tener al menos 4 caracteres');
+    if (form.id && form.password && form.password.length < 4) return toast.error('La nueva contraseña es muy corta');
+
     try {
       if (form.id) {
-        // Si hay ID, estamos editando
         await api.put(`/auth/usuarios/${form.id}`, form);
         toast.success('Usuario actualizado');
       } else {
-        // Si no hay ID, estamos creando
         await api.post('/auth/registro', form);
         toast.success('Usuario creado');
       }
-      // Limpiamos el formulario
       setForm({ id: null, nombreUsuario: '', password: '', rol: 'VENDEDOR' });
       cargar();
     } catch (error) {
@@ -42,10 +44,8 @@ export default function Usuarios() {
     }
   };
 
-  // Esta función llena el formulario con los datos del usuario para editarlo
   const prepararEdicion = (user) => {
     setForm({ id: user.id, nombreUsuario: user.nombreUsuario, password: '', rol: user.rol });
-    // Hacemos scroll hacia arriba para ver el formulario
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -54,7 +54,6 @@ export default function Usuarios() {
       <h2>Gestión de Usuarios</h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '20px' }}>
         
-        {/* FORMULARIO DE CREAR/EDITAR */}
         <div className="card">
           <h3>{form.id ? 'Editar Usuario' : 'Crear Nuevo Usuario'}</h3>
           <form onSubmit={guardar} style={{ marginTop: '15px' }}>
@@ -84,7 +83,6 @@ export default function Usuarios() {
           </form>
         </div>
 
-        {/* TABLA DE USUARIOS */}
         <div className="card">
           <h3>Usuarios del Sistema</h3>
           <table>
@@ -98,11 +96,9 @@ export default function Usuarios() {
                     {u.activo ? <span className="badge badge-success">Activo</span> : <span className="badge badge-danger">Inactivo</span>}
                   </td>
                   <td style={{ display: 'flex', gap: '8px' }}>
-                    {/* BOTÓN DE EDITAR */}
                     <button className="btn btn-outline" onClick={() => prepararEdicion(u)} style={{ padding: '5px' }} title="Editar usuario">
                       <Edit size={16}/>
                     </button>
-                    {/* BOTÓN DE INHABILITAR */}
                     <button className={`btn ${u.activo ? 'btn-danger' : 'btn-outline'}`} style={{ padding: '5px 10px', fontSize: '12px' }} onClick={() => cambiarEstado(u.id)}>
                       {u.activo ? 'Inhabilitar' : 'Habilitar'}
                     </button>

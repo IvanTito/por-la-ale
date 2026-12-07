@@ -1,8 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary: #4f46e5; --primary-hover: #4338ca; --danger: #ef4444; --success: #10b981;
-  --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0;
+  --primary: #4f46e5; 
+  --primary-hover: #4338ca;
+  --danger: #ef4444; 
+  --success: #10b981;
+  --bg: #f8fafc; --card: #ffffff; 
+  --text: #1e293b; 
+  --text-muted: #64748b; 
+  --border: #e2e8f0;
 }
 * { box-sizing: border-box; 
   margin: 0; padding: 0; 
@@ -26,7 +32,14 @@ body { background: var(--bg); color: var(--text); }
 .btn-danger { background: var(--danger); }
 .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
 .btn-outline:hover { background: var(--bg); }
-.input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 8px; outline: none; transition: 0.2s; }
+.input { 
+  width: 100%; 
+  padding: 12px; 
+  margin-bottom: 15px; 
+  border: 1px solid var(--border); 
+  border-radius: 8px; 
+  outline: none; 
+  transition: 0.2s; }
 .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
 table { width: 100%; border-collapse: collapse; margin-top: 15px; }
 th { text-align: left; padding: 12px; color: var(--text-muted); font-size: 14px; border-bottom: 1px solid var(--border); }

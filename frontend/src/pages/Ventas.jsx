@@ -1,13 +1,21 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import toast from 'react-hot-toast';
-import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Trash2, Search } from 'lucide-react';
 
 export default function Ventas() {
   const [productos, setProductos] = useState([]);
   const [carrito, setCarrito] = useState([]);
+  const [buscar, setBuscar] = useState('');
 
-  useEffect(() => { api.get('/productos').then(res => setProductos(res.data)); }, []);
+  // Cargar catálogo (con filtro de búsqueda)
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      const url = buscar ? `/productos?buscar=${buscar}` : '/productos';
+      api.get(url).then(res => setProductos(res.data));
+    }, 300);
+    return () => clearTimeout(delay);
+  }, [buscar]);
 
   const agregar = (prod) => {
     const existe = carrito.find(i => i.productoId === prod.id);
@@ -37,7 +45,9 @@ export default function Ventas() {
       await api.post('/ventas', { items: carrito.map(c => ({ productoId: c.productoId, cantidad: c.cantidad })) });
       toast.success('Venta registrada con éxito');
       setCarrito([]);
-      api.get('/productos').then(res => setProductos(res.data));
+      // Recargamos productos para actualizar el stock visualmente
+      const url = buscar ? `/productos?buscar=${buscar}` : '/productos';
+      api.get(url).then(res => setProductos(res.data));
     } catch (error) {
       toast.error(error.response?.data?.error || 'Error al vender');
     }
@@ -49,10 +59,26 @@ export default function Ventas() {
     <div className="container">
       <h2 style={{ marginBottom: '20px' }}>Punto de Venta</h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '20px' }}>
+        
         <div className="card">
-          <h3 style={{ marginBottom: '15px' }}>Catálogo</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+            <h3>Catálogo</h3>
+            {/* BUSCADOR EN VENTAS */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', width: '250px' }}>
+              <Search size={16} color="var(--text-muted)" />
+              <input 
+                style={{ border: 'none', background: 'transparent', outline: 'none', width: '100%', fontSize: '14px' }}
+                placeholder="Buscar producto..." 
+                value={buscar} 
+                onChange={e => setBuscar(e.target.value)} 
+              />
+            </div>
+          </div>
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-            {productos.map(p => (
+            {productos.length === 0 ? (
+               <p style={{ color: 'var(--text-muted)' }}>No se encontraron productos.</p>
+            ) : productos.map(p => (
               <div key={p.id} style={{ border: '1px solid var(--border)', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div>
                   <h4 style={{ fontSize: '16px' }}>{p.nombre}</h4>
@@ -66,6 +92,7 @@ export default function Ventas() {
           </div>
         </div>
 
+        {/* CARRITO (Se queda igual) */}
         <div className="card" style={{ height: 'fit-content', position: 'sticky', top: '20px' }}>
           <h3 style={{ marginBottom: '15px', display: 'flex', alignItems: 'center', gap: '10px' }}><ShoppingCart size={20}/> Carrito</h3>
           {carrito.length === 0 ? (
@@ -78,14 +105,11 @@ export default function Ventas() {
                     <p style={{ fontWeight: '500' }}>{c.nombre}</p>
                     <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>{c.cantidad} x Bs {c.precio}</span>
                   </div>
-                  
-                  {/* BOTONES DE RESTAR Y SUMAR */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginRight: '15px' }}>
                     <button onClick={() => restar(c)} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '4px', cursor: 'pointer', padding: '4px' }}><Minus size={14}/></button>
                     <span style={{ fontSize: '14px', width: '15px', textAlign: 'center' }}>{c.cantidad}</span>
                     <button onClick={() => agregar({ id: c.productoId, nombre: c.nombre, precio: c.precio, stock: c.stockMax })} style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '4px', cursor: 'pointer', padding: '4px' }}><Plus size={14}/></button>
                   </div>
-
                   <button onClick={() => eliminar(c.productoId)} style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer' }}><Trash2 size={18}/></button>
                 </div>
               ))}
